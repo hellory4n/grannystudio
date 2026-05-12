@@ -7,7 +7,7 @@ import rl "vendor:raylib"
 main :: proc()
 {
 	// setup raylib
-	rl.SetConfigFlags({.WINDOW_RESIZABLE, .WINDOW_HIGHDPI})
+	rl.SetConfigFlags({.WINDOW_RESIZABLE})
 	rl.InitWindow(width = 800, height = 600, title = "Granny Studio")
 	rl.SetExitKey(.KEY_NULL)
 	defer rl.CloseWindow()
@@ -35,7 +35,16 @@ main :: proc()
 		defer free_all(context.temp_allocator)
 
 		mouse := rl.GetMousePosition()
+		scroll := rl.GetMouseWheelMoveV()
 		clay.SetPointerState({mouse.x, mouse.y}, rl.IsMouseButtonDown(.LEFT))
+		clay.UpdateScrollContainers(
+			enableDragScrolling = true,
+			scrollDelta = {scroll.x, scroll.y},
+			deltaTime = rl.GetFrameTime(),
+		)
+		clay.SetLayoutDimensions(
+			{width = f32(rl.GetScreenWidth()), height = f32(rl.GetScreenHeight())},
+		)
 
 		clay.BeginLayout()
 		studio_ui()

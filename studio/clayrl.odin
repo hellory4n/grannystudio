@@ -1,19 +1,17 @@
 package studio
 
-import "core:math"
-import "core:strings"
 import clay "../thirdparty/clay/bindings/odin/clay-odin"
 import "base:runtime"
+import "core:log"
+import "core:math"
+import "core:strings"
 import "core:unicode/utf8"
 import rl "vendor:raylib"
 
 clay_raylib_error_handler :: proc "c" (error_data: clay.ErrorData)
 {
-	// this is from the example code
-	// great handler would recommend
-	if (error_data.errorType == clay.ErrorType.DuplicateId) {
-		// etc
-	}
+	context = runtime.default_context()
+	log.errorf("clay error: %s", cstring(error_data.errorText.chars))
 }
 
 Raylib_Font :: struct {
