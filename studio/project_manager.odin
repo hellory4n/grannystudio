@@ -1,6 +1,7 @@
 package studio
 
 import clay "../thirdparty/clay/bindings/odin/clay-odin"
+import nfd "../thirdparty/nativefiledialog"
 
 project_manager :: proc()
 {
@@ -15,23 +16,56 @@ project_manager :: proc()
 			backgroundColor = BLACK_200,
 			cornerRadius = CORNER_RADIUS,
 			layout = {
-				padding = {16, 16, 16, 16},
+				padding = {64, 64, 16, 16},
 				sizing = {
-					width = clay.SizingPercent(0.5),
-					height = clay.SizingPercent(0.3),
+					width = clay.SizingPercent(0.8),
+					height = clay.SizingPercent(0.6),
 				},
 				layoutDirection = .TopToBottom,
-				childGap = 8,
+				childGap = 12,
 				childAlignment = {x = .Left, y = .Center},
 			},
+			border = {color = BLACK_300, width = BORDER_WIDTH()},
 		},
 		) {
 			clay.Text("Granny Studio", HEADER_TEXT())
 			clay.Text(
 				"Please select an 'assets' directory. You can get one by extracting an APK of the game as a ZIP archive.",
-				NORMAL_TEXT(),
+				REGULAR_TEXT(),
 			)
-			primary_button("Open...")
+
+			clay.UI()(
+			{
+				layout = {
+					sizing=LAYOUT_HORIZONTAL_EXPAND(),
+					layoutDirection = .LeftToRight,
+					childGap = 12,
+				},
+			},
+			)
+			if primary_button("Open...") {
+				open_project_dialog()
+			}
+			if secondary_button("Open latest") {
+				message_box("TODO lol")
+			}
 		}
+	}
+}
+
+open_project_dialog :: proc()
+{
+	path: cstring
+	args := nfd.Pick_Folder_Args{}
+
+	res := nfd.PickFolderU8_With(&path, &args)
+	switch res {
+	case .Okay:
+		load_project(string(path))
+	case .Cancel:
+		return
+	case .Error:
+		// TODO
+		return
 	}
 }

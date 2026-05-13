@@ -1,6 +1,7 @@
 package studio
 
 import clay "../thirdparty/clay/bindings/odin/clay-odin"
+import rl "vendor:raylib"
 
 BLACK_100 := clay.Color{0x05, 0x08, 0x0d, 0xff}
 BLACK_200 := clay.Color{0x0e, 0x14, 0x1f, 0xff}
@@ -44,6 +45,16 @@ LAYOUT_EXPAND :: #force_inline proc() -> clay.Sizing
 	return {width = clay.SizingGrow(), height = clay.SizingGrow()}
 }
 
+LAYOUT_HORIZONTAL_EXPAND :: #force_inline proc() -> clay.Sizing
+{
+	return {width = clay.SizingGrow()}
+}
+
+LAYOUT_VERTICAL_EXPAND :: #force_inline proc() -> clay.Sizing
+{
+	return {height = clay.SizingGrow()}
+}
+
 CENTER_ALIGN :: #force_inline proc() -> clay.ChildAlignment
 {
 	return {x = .Center, y = .Center}
@@ -54,7 +65,7 @@ HEADER_TEXT :: #force_inline proc() -> clay.TextElementConfig
 	return clay.TextElementConfig{textColor = WHITE_500, fontId = BOLD_FONT, fontSize = 24}
 }
 
-NORMAL_TEXT :: #force_inline proc() -> clay.TextElementConfig
+REGULAR_TEXT :: #force_inline proc() -> clay.TextElementConfig
 {
 	return clay.TextElementConfig{textColor = WHITE_500, fontId = REGULAR_FONT, fontSize = 20}
 }
@@ -64,8 +75,13 @@ BOLD_TEXT :: #force_inline proc() -> clay.TextElementConfig
 	return clay.TextElementConfig{textColor = WHITE_500, fontId = BOLD_FONT, fontSize = 20}
 }
 
-primary_button :: #force_inline proc($text: string)
+BORDER_WIDTH::#force_inline proc()->clay.BorderWidth{
+	return {left = 2, right = 2, top = 2, bottom = 2}
+}
+
+primary_button :: #force_inline proc($text: string) -> bool
 {
+	is_hovered: bool
 	if clay.UI()(
 	{
 		backgroundColor = GREEN_300 if clay.Hovered() else GREEN_200,
@@ -75,8 +91,41 @@ primary_button :: #force_inline proc($text: string)
 			sizing = {width = clay.SizingGrow(), height = clay.SizingFixed(32)},
 			childAlignment = CENTER_ALIGN(),
 		},
+		border = {color = GREEN_100, width = BORDER_WIDTH()},
 	},
 	) {
+		is_hovered = clay.Hovered()
 		clay.Text(text, BOLD_TEXT())
 	}
+
+	return is_hovered && rl.IsMouseButtonPressed(.LEFT)
+}
+
+secondary_button :: #force_inline proc($text: string) -> bool
+{
+	is_hovered: bool
+	if clay.UI()(
+	{
+		backgroundColor = BLACK_300 if clay.Hovered() else BLACK_200,
+		cornerRadius = CORNER_RADIUS,
+		layout = {
+			padding = {32, 32, 16, 16},
+			sizing = {width = clay.SizingGrow(), height = clay.SizingFixed(32)},
+			childAlignment = CENTER_ALIGN(),
+		},
+		border = {color = BLACK_100, width = BORDER_WIDTH() },
+	},
+	) {
+		is_hovered = clay.Hovered()
+		clay.Text(text, REGULAR_TEXT())
+	}
+
+	return is_hovered && rl.IsMouseButtonPressed(.LEFT)
+}
+
+// man
+message_box :: proc(text: string)
+{
+	global.in_dialog = true
+	global.message_box_text = text
 }
